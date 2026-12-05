@@ -1,0 +1,120 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      100.5734447721407,
+      13.778449316244025
+     ],
+     [
+      100.57492441106407,
+      13.778439850491267
+     ]
+    ]
+   },
+   "properties": {
+    "road_id": "south",
+    "name": "South Road",
+    "width_m": 12.0,
+    "surface_width_m": null,
+    "source": "test"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      100.57344840225512,
+      13.778991640094038
+     ],
+     [
+      100.57492804458876,
+      13.7789821739545
+     ]
+    ]
+   },
+   "properties": {
+    "road_id": "north",
+    "name": "North Soi",
+    "width_m": null,
+    "surface_width_m": null,
+    "source": "test"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      100.57381020399961,
+      13.777778084642527
+     ],
+     [
+      100.57382291239325,
+      13.779676217777823
+     ]
+    ]
+   },
+   "properties": {
+    "road_id": "west-40",
+    "name": "West Road",
+    "width_m": 40.0,
+    "surface_width_m": null,
+    "source": "test"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      100.57379170856207,
+      13.777778202930003
+     ],
+     [
+      100.57380441680651,
+      13.779676336082218
+     ]
+    ]
+   },
+   "properties": {
+    "road_id": "west-100",
+    "name": "West Road",
+    "width_m": 100.0,
+    "surface_width_m": null,
+    "source": "test"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      100.57032505351803,
+      13.78213913124355
+     ],
+     [
+      100.57772336422182,
+      13.782091794950585
+     ]
+    ]
+   },
+   "properties": {
+    "road_id": "far",
+    "name": "Far Road",
+    "width_m": 30.0,
+    "surface_width_m": null,
+    "source": "test"
+   }
+  }
+ ]
+}

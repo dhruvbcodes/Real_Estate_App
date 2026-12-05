@@ -1,0 +1,17 @@
+data/*.geojson
+data/meta.json
+web/public/data/
+research/sources/
+.env*
+.vercel/
+.superpowers/
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results/
+playwright-report/
+.DS_Store
+.vercel

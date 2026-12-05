@@ -1,0 +1,760 @@
+[
+ {
+  "id": "road_low_floors",
+  "label": "Storeys up to which the lighter road setback can apply",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Low buildings",
+  "value": 2,
+  "unit": "storeys",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "road_low_height_m",
+  "label": "Height up to which the lighter road setback can apply",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Low buildings",
+  "value": 8,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "home_floors",
+  "label": "Home exception: storeys",
+  "building_types": [
+   "condo"
+  ],
+  "applicability": "Residential",
+  "value": 3,
+  "unit": "storeys",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "home_height_m",
+  "label": "Home exception: height",
+  "building_types": [
+   "condo"
+  ],
+  "applicability": "Residential",
+  "value": 10,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "home_area_m2",
+  "label": "Home exception: floor area",
+  "building_types": [
+   "condo"
+  ],
+  "applicability": "Residential",
+  "value": 1000,
+  "unit": "m²",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "large_area_any_m2",
+  "label": "Large building above this floor area",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "All buildings",
+  "value": 2000,
+  "unit": "m²",
+  "document": "Ministerial Regulation 55 (B.E. 2543), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr43-55-upd68(bm).pdf",
+  "clause": "cl.1",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "large_tall_height_m",
+  "label": "Large building from this height, with the area below",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "All buildings",
+  "value": 15,
+  "unit": "m",
+  "document": "Ministerial Regulation 55 (B.E. 2543), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr43-55-upd68(bm).pdf",
+  "clause": "cl.1",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "large_tall_area_m2",
+  "label": "Large building above this area when tall",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "All buildings",
+  "value": 1000,
+  "unit": "m²",
+  "document": "Ministerial Regulation 55 (B.E. 2543), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr43-55-upd68(bm).pdf",
+  "clause": "cl.1",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "far_max",
+  "label": "Maximum floor area ratio",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Zone ย.9",
+  "value": 7,
+  "unit": ": 1",
+  "document": "Bangkok Comprehensive Plan 2013 (B.E. 2556)",
+  "source_url": "https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf",
+  "clause": "cl.16(1)",
+  "effective_date": "2013-05-16",
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "osr_min_pct",
+  "label": "Open space as a share of total floor area (minimum)",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Zone ย.9",
+  "value": 4.5,
+  "unit": "%",
+  "document": "Bangkok Comprehensive Plan 2013 (B.E. 2556)",
+  "source_url": "https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf",
+  "clause": "cl.16(2)",
+  "effective_date": "2013-05-16",
+  "verified": true,
+  "notes": "Never below the building-control minimum."
+ },
+ {
+  "id": "permeable_share_pct",
+  "label": "Permeable planted share of the open space (minimum)",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Zone ย.9",
+  "value": 50,
+  "unit": "%",
+  "document": "Bangkok Comprehensive Plan 2013 (B.E. 2556)",
+  "source_url": "https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf",
+  "clause": "cl.16(2)",
+  "effective_date": "2013-05-16",
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "office_area_m2",
+  "label": "Office floor area above which a road condition applies",
+  "building_types": [
+   "office"
+  ],
+  "applicability": "Offices in zone ย.9",
+  "value": 10000,
+  "unit": "m²",
+  "document": "Bangkok Comprehensive Plan 2013 (B.E. 2556)",
+  "source_url": "https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf",
+  "clause": "cl.16(10)",
+  "effective_date": "2013-05-16",
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "office_row_m",
+  "label": "Road right-of-way needed for a large office",
+  "building_types": [
+   "office"
+  ],
+  "applicability": "Offices over 10,000 m²",
+  "value": 16,
+  "unit": "m",
+  "document": "Bangkok Comprehensive Plan 2013 (B.E. 2556)",
+  "source_url": "https://download.asa.or.th/03media/04law/cpa/mr56-bma.pdf",
+  "clause": "cl.16(10)",
+  "effective_date": "2013-05-16",
+  "verified": true,
+  "notes": "Alternative: within 500 m of a mass transit station (not checked)."
+ },
+ {
+  "id": "open_land_residential_pct",
+  "label": "Open space as a share of land, residential (minimum)",
+  "building_types": [
+   "condo"
+  ],
+  "applicability": "Residential buildings",
+  "value": 30,
+  "unit": "%",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.52(1)",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "open_land_other_pct",
+  "label": "Open space as a share of land, non-residential (minimum)",
+  "building_types": [
+   "office"
+  ],
+  "applicability": "Non-residential buildings",
+  "value": 10,
+  "unit": "%",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.52(2)",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "plane_ratio",
+  "label": "Height no more than this times the distance to the far side of the road",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Any building near a public road",
+  "value": 2,
+  "unit": "x",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.49",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "road_narrow_width_m",
+  "label": "Road narrower than this needs a centreline setback",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "All buildings",
+  "value": 6,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "road_narrow_centre_m",
+  "label": "Setback from centreline of a narrow road",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "All buildings",
+  "value": 3,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "road_taller_centre_m",
+  "label": "Setback from centreline, road under 10 m",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Buildings over 2 storeys or 8 m, large and commercial buildings",
+  "value": 6,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50(1)",
+  "effective_date": null,
+  "verified": true,
+  "notes": "Homes up to 3 storeys, 10 m and 1,000 m² are excepted."
+ },
+ {
+  "id": "road_mid_from_m",
+  "label": "Lower road width for the one-tenth setback",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Same buildings",
+  "value": 10,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50(2)",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "road_mid_to_m",
+  "label": "Upper road width for the one-tenth setback",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Same buildings",
+  "value": 20,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50(2)",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "road_mid_fraction",
+  "label": "Setback as a share of road width, 10 to 20 m",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Same buildings",
+  "value": 0.1,
+  "unit": "x width",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50(2)",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "road_wide_setback_m",
+  "label": "Setback from a road wider than 20 m",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Same buildings",
+  "value": 2,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.50(3)",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "neighbour_low_m",
+  "label": "Openings from private land, up to 9 m high",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Walls with openings (assumed for all walls)",
+  "value": 2,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.54",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "neighbour_low_top_m",
+  "label": "Height up to which the smaller opening distance applies",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Walls with openings",
+  "value": 9,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.54",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "neighbour_high_m",
+  "label": "Openings from private land, above 9 m",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Walls with openings",
+  "value": 3,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.54",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "high_height_m",
+  "label": "High-rise from this height",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "All buildings",
+  "value": 23,
+  "unit": "m",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.1",
+  "effective_date": null,
+  "verified": true,
+  "notes": "Measured from ground to the roof deck."
+ },
+ {
+  "id": "large_area_m2",
+  "label": "Extra-large building from this total floor area",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "All buildings",
+  "value": 10000,
+  "unit": "m²",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.1",
+  "effective_date": null,
+  "verified": true,
+  "notes": "Floor area includes balconies; excludes roof deck and external stairs."
+ },
+ {
+  "id": "access_side_m",
+  "label": "Plot side on the road for high or extra-large buildings",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": 12,
+  "unit": "m",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.2",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "access_row_m",
+  "label": "Road right-of-way up to 30,000 m²",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": 10,
+  "unit": "m",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.2",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "access_row_big_m",
+  "label": "Road right-of-way above 30,000 m²",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": 18,
+  "unit": "m",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.2",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "access_big_area_m2",
+  "label": "Floor area above which the wider road is needed",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": 30000,
+  "unit": "m²",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.2",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "fire_road_m",
+  "label": "Clear fire-engine road around the building",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": 6,
+  "unit": "m",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.3",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "high_setback_m",
+  "label": "Distance from other owners' land and public road",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": 6,
+  "unit": "m",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.4",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "far_high_max",
+  "label": "Maximum floor area ratio",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": 10,
+  "unit": ": 1",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.5",
+  "effective_date": null,
+  "verified": true,
+  "notes": ""
+ },
+ {
+  "id": "front_open_space",
+  "label": "Front open space of 6 m, or 12 m above 3 storeys",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Unclear which buildings",
+  "value": null,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.52(6)",
+  "effective_date": null,
+  "verified": false,
+  "notes": "Wording does not settle whether it covers buildings that front a public road. Not applied."
+ },
+ {
+  "id": "parking",
+  "label": "Parking provision",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Not checked in this version",
+  "value": null,
+  "unit": null,
+  "document": "",
+  "source_url": "",
+  "clause": "",
+  "effective_date": null,
+  "verified": false,
+  "notes": ""
+ },
+ {
+  "id": "eia",
+  "label": "Environmental impact assessment",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Threshold not checked",
+  "value": null,
+  "unit": null,
+  "document": "",
+  "source_url": "",
+  "clause": "",
+  "effective_date": null,
+  "verified": false,
+  "notes": ""
+ },
+ {
+  "id": "large_building_other",
+  "label": "Further rules for large buildings under 10,000 m²",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Not read",
+  "value": null,
+  "unit": null,
+  "document": "",
+  "source_url": "",
+  "clause": "",
+  "effective_date": null,
+  "verified": false,
+  "notes": ""
+ },
+ {
+  "id": "road_continuity",
+  "label": "Road keeps the required width to another such road",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": null,
+  "unit": "m",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.2",
+  "effective_date": null,
+  "verified": false,
+  "notes": "Cannot be checked from the data."
+ },
+ {
+  "id": "access_width_to_building",
+  "label": "12 m wide clear land from the road to the building",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "High-rise or extra-large",
+  "value": null,
+  "unit": "m",
+  "document": "Ministerial Regulation 33 (B.E. 2535), as amended",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/mr/mr35-33-upd69.pdf",
+  "clause": "cl.2",
+  "effective_date": null,
+  "verified": false,
+  "notes": "Not checked."
+ },
+ {
+  "id": "corner_chamfer",
+  "label": "Corner cut at road junctions",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Corner plots",
+  "value": null,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.51",
+  "effective_date": null,
+  "verified": false,
+  "notes": "Not applied."
+ },
+ {
+  "id": "two_road_rule",
+  "label": "Height rule for plots on two roads",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Corner plots",
+  "value": null,
+  "unit": null,
+  "document": "Ministerial Regulation 55",
+  "source_url": "",
+  "clause": "cl.45",
+  "effective_date": null,
+  "verified": false,
+  "notes": "Only partly read. Each road applies its own limits."
+ },
+ {
+  "id": "water_setback",
+  "label": "Setback from water bodies",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Plots beside water",
+  "value": null,
+  "unit": "m",
+  "document": "Ministerial Regulation 55",
+  "source_url": "",
+  "clause": "cl.42",
+  "effective_date": null,
+  "verified": false,
+  "notes": "Not applied."
+ },
+ {
+  "id": "wide_road_plane",
+  "label": "Height rule for roads of 80 m or more",
+  "building_types": [
+   "condo",
+   "office"
+  ],
+  "applicability": "Roads of 80 m or more",
+  "value": null,
+  "unit": "m",
+  "document": "BMA Building Control Ordinance B.E. 2544",
+  "source_url": "https://download.asa.or.th/03media/04law/cba/bb/bb44-03.pdf",
+  "clause": "cl.49",
+  "effective_date": null,
+  "verified": false,
+  "notes": "Not applied."
+ }
+]

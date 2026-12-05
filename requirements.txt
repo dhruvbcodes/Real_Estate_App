@@ -1,0 +1,15 @@
+# Generated for the host from api/uv.lock:  cd api && uv export --no-dev --no-hashes --no-emit-project --no-annotate
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+fastapi==0.129.2
+idna==3.21
+numpy==2.5.5
+pydantic==2.14.4
+pydantic-core==2.50.5
+pyproj==3.8.0
+shapely==2.2.0
+starlette==0.52.1
+typing-extensions==4.16.0
+typing-inspection==0.4.5

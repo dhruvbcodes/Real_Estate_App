@@ -1,0 +1,15 @@
+# The city data in data/ and web/public/data/ is git-ignored but must be uploaded.
+research
+docs
+scripts
+.superpowers
+.env*
+node_modules
+.venv
+__pycache__
+.pytest_cache
+web/dist
+web/test-results
+web/playwright-report
+web/e2e
+api/tests
