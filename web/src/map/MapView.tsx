@@ -139,23 +139,27 @@ export function MapView(props: MapProps) {
     map.setPaintProperty('design', 'fill-extrusion-opacity', stale ? 0.45 : 0.96)
   }, [ready, mode, regime, design, floorHeight, showSpace, stale])
 
-  // One camera effect: fly to a newly loaded plot (facing its road), and switch between plan and 3D.
-  const shown = useRef(0)
+  // One camera effect: fly to a newly loaded plot at once, turn to face its road when that is known,
+  // and switch between plan and 3D.
+  const flight = useRef<{ focus: number; ring: Ring | null; mayTurn: boolean }>({ focus: 0, ring: null, mayTurn: false })
   const lookingDown = useRef<boolean | null>(null)
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
     const down = flat || mode !== 'view'
     const points = latest.current.ring
-    const arriving = focus !== shown.current && points && (latest.current.front.size > 0 || !latest.current.stale)
-    if (!arriving) {
+    const faces = latest.current.front.size > 0
+    const arriving = !!points && focus !== flight.current.focus
+    const turning = flight.current.mayTurn && points === flight.current.ring && faces
+    if (!points || !(arriving || turning)) {
+      if (!latest.current.stale) flight.current.mayTurn = false // settled: later road clicks leave the view alone
       // Only a real tilt change moves the camera: any other easeTo would cut a flight short.
       if (down !== lookingDown.current) map.easeTo({ pitch: down ? 0 : 55, duration: 500 })
       lookingDown.current = down
       return
     }
     lookingDown.current = down
-    shown.current = focus
+    flight.current = { focus, ring: points, mayTurn: !faces }
     const xs = points.map((p) => p[0])
     const ys = points.map((p) => p[1])
     const camera = map.cameraForBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 150 })

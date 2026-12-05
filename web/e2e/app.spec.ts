@@ -185,3 +185,47 @@ test('the map works before the surrounding buildings have arrived', async ({ pag
   release()
   await expect(page.getByText('Loading surrounding buildings')).toHaveCount(0, { timeout: 20_000 })
 })
+
+type Sample = { id: string; label: string; plot: { coordinates: number[][][] } }
+const samplesOf = async (page: Page) => (await (await page.request.get('/data/demo_plots.json')).json()) as Sample[]
+const middleOf = (s: Sample) => [0, 1].map((i) => (Math.min(...s.plot.coordinates[0].map((p) => p[i])) + Math.max(...s.plot.coordinates[0].map((p) => p[i]))) / 2)
+
+async function offCentre(page: Page, sample: Sample) {
+  const centre = (await page.locator('.map').getAttribute('data-centre'))?.split(',').map(Number)
+  return centre ? Math.hypot(centre[0] - middleOf(sample)[0], centre[1] - middleOf(sample)[1]) : Infinity
+}
+
+/** The page, with every question about a hand-pasted or sample plot left unanswered from now on. */
+async function silence(page: Page) {
+  await page.route('**/api/**', () => {})
+}
+
+const PASTED = '[[100.5770592,13.7779882],[100.5771161,13.7781792],[100.5768497,13.778255],[100.5767928,13.778061]]'
+
+test('the camera goes to a new plot even while the server is silent, and the wait is explained', async ({ page }) => {
+  await open(page)
+  await settled(page)
+  const soi = (await samplesOf(page)).find((s) => s.id === 'soi')!
+  await silence(page)
+  await page.getByText('Paste coordinates').click()
+  await page.getByLabel('GeoJSON polygon').fill(PASTED)
+  await page.getByRole('button', { name: 'Use these coordinates' }).click()
+  await expect.poll(() => offCentre(page, soi), { timeout: 3000 }).toBeLessThan(0.0002)
+  await expect(page.getByRole('status').filter({ hasText: 'Still waiting for the server' })).toBeVisible({ timeout: 10_000 })
+})
+
+test('every sample opens without the server once the page has settled', async ({ page }) => {
+  let analyses = 0
+  page.on('requestfinished', (r) => r.url().endsWith('/api/analyze') && analyses++)
+  await open(page)
+  const samples = await samplesOf(page)
+  await expect.poll(() => analyses, { timeout: 20_000 }).toBeGreaterThanOrEqual(samples.length)
+  await silence(page)
+  for (const id of ['soi', 'wide', 'medium']) {
+    const sample = samples.find((s) => s.id === id)!
+    await page.getByRole('button', { name: sample.label }).click()
+    await settled(page)
+    await expect(page.getByRole('tab').first()).toBeVisible()
+    await expect.poll(() => offCentre(page, sample), { message: id, timeout: 5000 }).toBeLessThan(0.0002)
+  }
+})

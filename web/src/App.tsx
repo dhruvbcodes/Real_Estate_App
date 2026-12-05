@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { analyze, getRoads } from './api'
+import { analyze, fetchAhead, getRoads, preselected, questionFor } from './api'
 import { DesignsPanel } from './components/DesignsPanel'
 import { InputsPanel, type Sample } from './components/InputsPanel'
 import { RulesPanel } from './components/RulesPanel'
@@ -12,6 +12,7 @@ import type { AnalyzeRequest, BuildingType, Frontage, RegimeId, Result, RoadCand
 
 type Keyed<T> = { key: string; value: T }
 const EMPTY = { stale: false }
+const SLOW_AFTER_MS = 4000
 
 function useLatest<I, O>(run: (input: I, signal: AbortSignal) => Promise<O>) {
   const [state, setState] = useState<LatestState<O>>(EMPTY)
@@ -90,17 +91,21 @@ export default function App() {
   useEffect(() => {
     const reply = roadState.data
     if (!reply || reply.key !== key || chosen.key === key) return
-    setChosen({
-      key,
-      value: reply.value.roads.filter((r) => r.preselected)
-        .map((r) => ({ road_id: r.road_id, edge_indexes: r.suggested_edges, width_m: r.width_m })),
-    })
+    setChosen({ key, value: preselected(reply.value.roads) })
   }, [roadState.data, key, chosen.key])
 
   useEffect(() => {
     if (!ring || !roadsReady) return
-    analysisRunner.submit({ key, value: { plot: polygonOf(ring), building_type: buildingType, frontages: chosen.value, floor_height_m: floorHeight } })
+    analysisRunner.submit({ key, value: questionFor(ring, buildingType, chosen.value, floorHeight) })
   }, [chosen, buildingType, floorHeight, roadsReady]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Once the first answer is on screen, ask for the other samples too.
+  const askedAhead = useRef(false)
+  useEffect(() => {
+    if (askedAhead.current || !analysis.data || !samples.length) return
+    askedAhead.current = true
+    void fetchAhead(samples.map((s) => ({ ring: cleanRing(s.plot.coordinates[0]), building_type: s.building_type })), floorHeight)
+  }, [analysis.data, samples, floorHeight])
 
   const update = (change: (list: Frontage[]) => Frontage[]) => {
     if (ring) setChosen((now) => ({ key, value: change(now.key === key ? now.value : []) }))
@@ -130,7 +135,16 @@ export default function App() {
   const current = analysis.data?.key === key
   const front = useMemo(() => new Set(frontages.flatMap((f) => f.edge_indexes)), [frontages])
   const error = analysis.error
-  const loading = !!ring && !error && !roadState.error && (analysis.stale || !result)
+  const loading = !!ring && !error && !roadState.error && (analysis.stale || !roadsReady || !result)
+
+  const waitingFor = loading ? JSON.stringify([key, chosen.value, buildingType, floorHeight]) : ''
+  const [slowFor, setSlowFor] = useState('')
+  useEffect(() => {
+    if (!waitingFor) return
+    const timer = setTimeout(() => setSlowFor(waitingFor), SLOW_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [waitingFor])
+  const slow = waitingFor !== '' && slowFor === waitingFor
 
   return (
     <main className="layout">
@@ -185,7 +199,12 @@ export default function App() {
       </section>
 
       <aside className="panel results" aria-label="Results" aria-busy={loading} data-drawn={current && design ? design.id : 'none'}>
-        {loading && <p className="badge" role="status">{result ? 'Recalculating. The figures below are the previous ones.' : 'Working it out…'}</p>}
+        {loading && (
+          <p className="badge" role="status">
+            {slow ? 'Still waiting for the server: a slow connection, or a plot with many corners.' : result ? 'Recalculating.' : 'Working it out…'}
+            {result ? ' The figures below are the previous ones.' : ''}
+          </p>
+        )}
         {error && <p className="error" role="alert">{error}{result ? ' The figures below are the last good ones.' : ''}</p>}
         {ring && roadState.error && (
           <p className="error" role="alert">This plot cannot be analysed: {roadState.error}{result ? ' The figures below belong to the previous plot.' : ''}</p>

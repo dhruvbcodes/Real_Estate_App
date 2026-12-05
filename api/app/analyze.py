@@ -90,10 +90,15 @@ def _what_if_cases(rules: RuleBook, site: Site, building_type: str) -> list[Case
     return cases
 
 
-def _regime_job(rules: RuleBook, floor_height: float, job: tuple[Case, str]):
+def _space_key(job: tuple[Case, str]) -> tuple[Site, str]:
+    """The allowed space depends on the site and the path, not on the building type."""
+    return job[0].site, job[1]
+
+
+def _regime_job(rules: RuleBook, spaces: dict, job: tuple[Case, str]):
     case, regime = job
     status = evaluate(rules, case.site, case.building_type, regime)
-    cut = slices(rules, case.site, regime, floor_height) if status.allowed else []
+    cut = spaces[_space_key(job)] if status.allowed else []
     bound = limits(rules, case.site, case.building_type, status, cut) if status.allowed else None
     return status, cut, bound
 
@@ -196,17 +201,27 @@ def compute(request: AnalyzeRequest, context: Context, rules: RuleBook) -> dict:
 
     cases = [Case("", site, kind), *_what_if_cases(rules, site, kind)]
     jobs = [(case, regime) for case in cases for regime in REGIMES]
-    answers = parallel_map(lambda job: _regime_job(rules, request.floor_height_m, job), jobs)
+    wanted = list(dict.fromkeys(_space_key(job) for job in jobs
+                                if evaluate(rules, job[0].site, job[0].building_type, job[1]).allowed))
+    spaces = dict(zip(wanted, parallel_map(lambda k: slices(rules, k[0], k[1], request.floor_height_m), wanted)))
+    answers = parallel_map(lambda job: _regime_job(rules, spaces, job), jobs)
     per_case = [answers[i:i + len(REGIMES)] for i in range(0, len(answers), len(REGIMES))]
     main = {status.id: (status, cut, bound) for status, cut, bound in per_case[0]}
 
-    height = request.floor_height_m
+    height, drawn = request.floor_height_m, {}
+
+    def outline(polygons) -> dict:  # floors with the same outline are converted once
+        key = tuple(map(id, polygons))
+        if key not in drawn:
+            drawn[key] = geojson(polygons)
+        return drawn[key]
+
     for regime in REGIMES:
         status, cut, bound = main[regime]
         result["regimes"].append({
             "id": regime, "allowed": status.allowed, "reasons": status.reasons, "unknowns": status.unknowns,
             "limits": asdict(bound) if bound else None,
-            "slices": [{"level": s.level, "base_m": s.top_m - height, "top_m": s.top_m, "geometry": geojson(s.pieces)}
+            "slices": [{"level": s.level, "base_m": s.top_m - height, "top_m": s.top_m, "geometry": outline(s.pieces)}
                        for s in cut],
         })
         if len(cut) == MAX_FLOORS:

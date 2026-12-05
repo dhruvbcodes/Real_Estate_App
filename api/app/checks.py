@@ -44,11 +44,21 @@ class _Facts:
         self.floors = len({p.level for p in plates})
         self.height = max(p.top_m for p in plates)
         self.area = sum(p.geom.area for p in plates)
-        self.cover = unary_union([p.geom for p in plates])
+        # Stacked floors often reuse one outline: measure each distinct outline once.
+        self.outlines = list({id(p.geom): p.geom for p in plates}.values())
+        self.cover = unary_union(self.outlines)
+        self._gaps: dict = {}
         self.land = site.plot.area
         self.open = self.land - self.cover.intersection(site.plot).area
         self.widths = {i: f.width_m for f in site.frontages for i in f.edge_indexes}
         self.width_known = bool(self.widths) and all(w is not None for w in self.widths.values())
+
+    def gap(self, outline, name, line) -> float:
+        """Distance from one floor outline to one line, remembered under `name`."""
+        key = (id(outline), name)
+        if key not in self._gaps:
+            self._gaps[key] = outline.distance(line)
+        return self._gaps[key]
 
     def value(self, rule_id: str) -> float:
         return self.rules.value(rule_id)
@@ -102,7 +112,7 @@ def _worst(pairs):
 
 def _within_plot(f: _Facts) -> Check:
     allowed = f.site.plot.buffer(TOL_M)
-    ok = all(allowed.covers(p.geom) for p in f.plates)
+    ok = all(allowed.covers(outline) for outline in f.outlines)
     return Check("within_plot", "Building stays inside the plot", PASS if ok else FAIL)
 
 
@@ -138,7 +148,7 @@ def _road_setback(f):
     if not f.width_known:
         return Check("road_setback", "Distance from the road", UNKNOWN, rule_id="road_mid_fraction",
                      note="Road width is not known.")
-    pairs = [(f.road_depth(w), min(p.geom.distance(f.site.road_line(i)) for p in f.plates))
+    pairs = [(f.road_depth(w), min(f.gap(g, ("road", i), f.site.road_line(i)) for g in f.outlines))
              for i, w in f.widths.items()]
     required, actual = _worst(pairs)
     return _at_least("road_setback", "Distance from the road", required, actual, "m", "road_mid_fraction", TOL_M)
@@ -152,7 +162,7 @@ def _neighbour_setback(f):
     for p in f.plates:
         low = p.top_m <= f.value("neighbour_low_top_m") + 1e-9
         required = f.value("neighbour_low_m" if low else "neighbour_high_m")
-        pairs.append((required, min(p.geom.distance(f.site.edges[i]) for i in sides)))
+        pairs.append((required, min(f.gap(p.geom, ("edge", i), f.site.edges[i]) for i in sides)))
     required, actual = _worst(pairs)
     return _at_least("neighbour_setback", "Distance from neighbouring land (walls with openings)", required, actual,
                      "m", "neighbour_low_m" if required == f.value("neighbour_low_m") else "neighbour_high_m", TOL_M)
@@ -163,7 +173,8 @@ def _height_plane(f):
         return Check("height_plane", "Height against distance across the road", UNKNOWN, rule_id="plane_ratio",
                      note="Road width is not known.")
     ratio = f.value("plane_ratio")
-    pairs = [(max(0.0, p.top_m / ratio - w), p.geom.distance(f.site.road_line(i)))
+    lines = {i: f.site.road_line(i) for i in f.widths}
+    pairs = [(max(0.0, p.top_m / ratio - w), f.gap(p.geom, ("road", i), lines[i]))
              for p in f.plates for i, w in f.widths.items()]
     required, actual = _worst(pairs)
     return _at_least("height_plane", "Height against distance across the road", required, actual, "m",
@@ -187,7 +198,7 @@ def _road_access(f):
 
 
 def _high_setback(f):
-    actual = min(p.geom.distance(edge) for p in f.plates for edge in f.site.edges)
+    actual = min(f.gap(g, ("edge", i), edge) for g in f.outlines for i, edge in enumerate(f.site.edges))
     return _at_least("high_setback", "Distance from other land and public road (tall or very large)",
                      f.value("high_setback_m"), actual, "m", "high_setback_m", TOL_M)
 

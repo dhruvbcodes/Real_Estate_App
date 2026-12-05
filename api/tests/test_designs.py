@@ -1,7 +1,11 @@
+import math
+import random
+
 import pytest
+from shapely.geometry import Polygon
 
 from app.checks import classify, fits
-from app.designs import FAMILIES, Attempt, Design, second_ordinary
+from app.designs import FAMILIES, Attempt, Design, Seen, second_ordinary, shrink_until
 from app.envelope import slices
 from app.geometry import Frontage, build_site
 from app.regimes import evaluate
@@ -99,3 +103,16 @@ def test_podium_tower_does_not_climb_to_find_its_shape(rules):
     assert podium.gfa_m2 >= 0.97 * slim.gfa_m2
     assert podium.floors <= slim.floors + 6
     assert podium.plates[0].geom.area >= 1.2 * podium.plates[-1].geom.area
+
+
+def test_reusing_offsets_between_searches_gives_the_same_floors():
+    """Floors that share an outline search it again and again; remembering offsets must change nothing."""
+    outline = Polygon([((30 + 12 * random.Random(i).random()) * math.cos(2 * math.pi * i / 40),
+                        (30 + 12 * random.Random(i).random()) * math.sin(2 * math.pi * i / 40)) for i in range(40)])
+    seen = Seen()
+    for target in (1500.0, 900.0, 410.0, 900.0, 130.0, 50.0, 10_000.0):
+        plain = shrink_until(outline, lambda p, t=target: p.area <= t)
+        reused = shrink_until(outline, lambda p, t=target: p.area <= t, seen)
+        assert (plain is None) == (reused is None), target
+        if plain is not None:
+            assert plain.equals_exact(reused, 0.0), target

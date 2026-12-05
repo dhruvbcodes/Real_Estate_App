@@ -105,6 +105,13 @@ height case for roads of 80 m or more.
 - Road widths come from city data, differ between segments of one road, and can be overridden.
 - Built and tested at a desktop window size in Chromium. Phone layouts and other browsers are untested.
 
+## On a poor connection
+
+A new plot is shown on the map at once, without waiting for the server. After four seconds of waiting
+the page says so and keeps the previous figures marked as old. Answers already received are kept in
+the page (the 40 most recent), and the other sample plots are asked for in advance, so returning to a
+plot needs no connection.
+
 ## Measured
 
 ### Hosted site
@@ -124,9 +131,24 @@ Measured on 5 Dec 2026 from India against the function in Singapore, with an App
 | Jagged plot with 200 corners, tall path open | 14 s |
 | 200-corner plot with every side on a road | 17 s |
 
-**Many-cornered, irregular plots are slow on the hosted site.** The function has one CPU, and the
-time goes into polygon buffering, distance and intersection work in the geometry library. The jagged
-plots here are synthetic random outlines.
+**These many-cornered figures are from the build before the speed change below** and have not been
+measured again on the hosted site. The jagged plots are synthetic random outlines.
+
+### Speed change for many-cornered plots
+
+Floors often share an outline, so offsets, cuts and distances already worked out are now reused, and
+the what-if for the other building type reuses the allowed space. Over 85 sample, synthetic and
+random plots the results match the previous build: same outlines, same text and checks, areas within
+0.003 m². Laptop, one worker, battery with Low Power Mode on, 5 Dec:
+
+| Plot | Before | After |
+|---|---|---|
+| Jagged, 24 corners | 1.35 s | 0.66 s |
+| Jagged, 60 corners | 4.95 s | 1.99 s |
+| Jagged, 200 corners | 5.55 s | 1.53 s |
+| 200 corners, every side on a road | 6.61 s | 3.17 s |
+
+The last shape is still the slowest: nearly all its time is building one road strip per side per floor.
 
 ### Laptop, local servers
 
