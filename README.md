@@ -116,23 +116,30 @@ plot needs no connection.
 
 ### Hosted site
 
-Measured on 5 Dec 2026 from India against the function in Singapore, with an Apple M5 laptop as the client.
+Measured on 5 Dec 2026 from India against the function in Singapore, with an Apple M5 laptop as the
+client. "Before" is the first deployment, "now" is after the speed change below.
 
-| What | Result |
-|---|---|
-| Full analysis of the sample plots, not cached, 30 requests on new connections | median 0.37 s, 95th percentile 0.43 s |
-| A bare health request on a new connection, for comparison | median 0.27 s |
-| First result on screen, 4 page loads | 1.1 to 1.9 s |
-| Frame time while turning the 3D view | median 16.7 ms, 95th percentile 16.8 ms |
-| Surrounding buildings / roads as transferred (compressed) | 1.06 MB / 79 KB |
-| Plot with 4, 8, 12 corners | 0.26, 0.32, 0.41 s |
-| Jagged plot with 24 corners | 3.5 s |
-| Jagged plot with 60 corners | 11.9 s |
-| Jagged plot with 200 corners, tall path open | 14 s |
-| 200-corner plot with every side on a road | 17 s |
+| What | Before | Now |
+|---|---|---|
+| Full analysis of the sample plots, not cached, 30 requests on new connections: median / 95th percentile | 0.37 / 0.43 s | 0.20 / 0.57 s |
+| A bare health request on a new connection, for comparison: median | 0.27 s | 0.16 s |
+| Plot with 4, 8, 12 corners | 0.26, 0.32, 0.41 s | 0.21, 0.24, 0.30 s |
+| Jagged plot with 24 corners | 3.5 s | 1.9 s |
+| Jagged plot with 60 corners | 11.9 s | 5.2 s |
+| Plot with 100 corners | 3.5 s | 1.2 s |
+| Jagged plot with 200 corners, tall path open | 14 s | 4.2 s |
+| 200-corner plot with every side on a road | 17 s | 8.1 s |
 
-**These many-cornered figures are from the build before the speed change below** and have not been
-measured again on the hosted site. The jagged plots are synthetic random outlines.
+Also on the current deployment: first result on screen 1.1 to 3.3 s over 9 page loads; frame time while
+turning the 3D view median 16.7 ms, 95th percentile 16.7 ms; surrounding buildings 1.06 MB and roads
+79 KB as transferred (compressed, measured on the first deployment). The jagged plots are synthetic
+random outlines. The network was quicker during the second run (see the health request), so small
+differences are not the code.
+
+**The connection from this laptop to the host stalls now and then.** On 5 Dec some requests reached
+the host up to about 40 s late while other sites answered normally, and one of 15 browser tests against
+the current deployment failed once because the page did not load within 60 s (it passed 5 reruns).
+The cause is not established.
 
 ### Speed change for many-cornered plots
 
@@ -152,7 +159,7 @@ The last shape is still the slowest: nearly all its time is building one road st
 
 ### Laptop, local servers
 
-Apple M5 (10 cores), measured on 4 Dec 2026.
+Apple M5 (10 cores), measured on 4 Dec 2026, before the speed change.
 
 | What | Result |
 |---|---|
@@ -164,9 +171,9 @@ Apple M5 (10 cores), measured on 4 Dec 2026.
 | Throttled to 1.6 Mbit/s: first figures / map / surrounding buildings | 3.8 s / 12 s / 56 s |
 | Throttled to 0.4 Mbit/s: first figures / map / surrounding buildings | 13 s / 36 s / 222 s |
 
-On 5 Dec, on battery in Low Power Mode, the same two 200-corner plots took 3.6 to 3.8 s with the
-default workers and 5.5 to 6.5 s with one worker. Extra workers gain nothing on the sample plots but
-do help these heavy ones. The hosted function runs with one (`ANALYSIS_WORKERS=1`, set in `index.py`)
+On 5 Dec, on battery in Low Power Mode and still before the speed change, the same two 200-corner
+plots took 3.6 to 3.8 s with the default workers and 5.5 to 6.5 s with one worker. Extra workers gain
+nothing on the sample plots but did help these heavy ones. The hosted function runs with one (`ANALYSIS_WORKERS=1`, set in `index.py`)
 because it has one CPU.
 
 The throttled runs used the local preview server, which sends the city files uncompressed, so the
