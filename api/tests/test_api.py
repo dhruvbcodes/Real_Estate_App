@@ -1,4 +1,5 @@
 import json
+import math
 import shutil
 import threading
 import time
@@ -125,10 +126,9 @@ def test_busy_is_503(client, app, monkeypatch):
     assert r.status_code == 503 and r.json()["code"] == "busy"
 
 
-def test_health_and_rules(client):
+def test_health(client):
     h = client.get("/health").json()
     assert h["ok"] and h["data_version"] == "test-1" and h["rules_version"]
-    assert any(r["id"] == "far_max" for r in client.get("/api/rules").json()["rules"])
 
 
 def test_roads_preselects_narrowest(client):
@@ -214,3 +214,136 @@ def test_headline_says_when_setbacks_leave_nothing(client):
     got = post(client, body(w=40, d=1))
     assert got["designs"] == []
     assert got["binding"]["text"].startswith("No building form fits this plot. The setbacks leave no buildable ground.")
+
+
+# --- protection against hostile or excessive requests ---
+
+@pytest.mark.parametrize("path", ["/api/roads", "/api/analyze"])
+def test_enormous_number_as_coordinate_is_refused_not_a_crash(app, path):
+    client = TestClient(app, raise_server_exceptions=False)
+    payload = body()
+    payload["plot"]["coordinates"][0][1][0] = 10 ** 400
+    if path == "/api/roads":
+        payload = {"plot": payload["plot"]}
+    r = client.post(path, content=json.dumps(payload), headers={"content-type": "application/json"})
+    assert r.status_code == 422 and r.json()["code"] == "bad_coordinates", r.text
+
+
+def test_oversized_body_is_refused_before_it_is_read_as_json(client):
+    big = json.dumps({**body(), "padding": "x" * 70_000})
+    r = client.post("/api/analyze", content=big, headers={"content-type": "application/json"})
+    assert r.status_code == 413 and r.json()["code"] == "too_large"
+
+
+def test_oversized_body_without_a_declared_length_is_refused(client):
+    def pieces():
+        for _ in range(80):
+            yield b" " * 1000
+
+    r = client.post("/api/analyze", content=pieces(), headers={"content-type": "application/json"})
+    assert r.status_code == 413
+
+
+def test_largest_legitimate_request_fits_under_the_size_limit(client):
+    ring = [[100.572 + 0.0004 * math.cos(i / 200 * 2 * math.pi), 13.778 + 0.0004 * math.sin(i / 200 * 2 * math.pi)]
+            for i in range(200)]
+    sides = [{"edge_indexes": list(range(i, 200, 20)), "road_id": "south", "width_m": 12.0} for i in range(20)]
+    payload = {"plot": {"type": "Polygon", "coordinates": [ring + ring[:1]]}, "building_type": "condo",
+               "frontages": sides}
+    assert len(json.dumps(payload)) < 64 * 1024
+    r = client.post("/api/analyze", json=payload)
+    assert r.status_code != 413
+
+
+def test_requests_beyond_the_limit_are_turned_away_and_health_still_answers(monkeypatch):
+    app = create_app(MINI, RULES_PATH, admission_wait_s=60, max_in_flight=3, queue_wait_s=0.2)
+    started, release = threading.Semaphore(0), threading.Event()
+
+    def stuck(*a, **k):
+        started.release()
+        assert release.wait(20)
+        return {}
+
+    monkeypatch.setattr(app.state.service, "analyze", stuck)
+    with TestClient(app) as client:
+        held = [threading.Thread(target=client.post, args=("/api/analyze",), kwargs={"json": body()})
+                for _ in range(3)]
+        for t in held:
+            t.start()
+        try:
+            for _ in held:
+                assert started.acquire(timeout=10)
+            r = client.post("/api/analyze", json=body())
+            assert r.status_code == 503 and r.json()["code"] == "busy" and r.headers["retry-after"]
+            assert client.get("/health").status_code == 200
+        finally:
+            release.set()
+            for t in held:
+                t.join(20)
+        assert client.post("/api/analyze", json=body()).status_code == 200
+
+
+def test_a_short_burst_beyond_the_limit_waits_instead_of_failing(monkeypatch):
+    app = create_app(MINI, RULES_PATH, admission_wait_s=60, max_in_flight=1, queue_wait_s=10)
+    started, release = threading.Event(), threading.Event()
+
+    def slow_first(*a, **k):
+        if not started.is_set():
+            started.set()
+            assert release.wait(20)
+        return {}
+
+    monkeypatch.setattr(app.state.service, "analyze", slow_first)
+    codes = []
+    with TestClient(app) as client:
+        first = threading.Thread(target=lambda: codes.append(client.post("/api/analyze", json=body()).status_code))
+        first.start()
+        assert started.wait(10)
+        threading.Timer(0.3, release.set).start()
+        codes.append(client.post("/api/analyze", json=body()).status_code)
+        first.join(20)
+    assert codes == [200, 200]
+
+
+def test_default_limit_leaves_threads_free_for_health(app):
+    import anyio.to_thread
+
+    async def tokens():
+        return anyio.to_thread.current_default_thread_limiter().total_tokens
+
+    assert app.state.max_in_flight < anyio.run(tokens)
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json", "/api/rules"])
+def test_nothing_is_served_that_the_page_does_not_use(client, path):
+    assert client.get(path).status_code == 404
+
+
+def test_many_cornered_plots_never_take_every_slot(monkeypatch):
+    app = create_app(MINI, RULES_PATH, admission_wait_s=0.3)
+    service = app.state.service
+    started, release = threading.Event(), threading.Event()
+
+    def stuck_if_many_corners(request, *a):
+        if len(request.plot["coordinates"][0]) > 50:
+            started.set()
+            assert release.wait(20)
+        return {"status": "ok"}
+
+    monkeypatch.setattr(analyze_module, "compute", stuck_if_many_corners)
+    many = utm_poly([(20 * math.cos(i / 80 * 2 * math.pi), 20 * math.sin(i / 80 * 2 * math.pi)) for i in range(80)])
+
+    def ask(height, plot=None):
+        extra = {"plot": plot} if plot else {}
+        return service.analyze(AnalyzeRequest(**{**body(floor_height_m=height), **extra}))
+
+    held = threading.Thread(target=ask, args=(3.0, geojson_of(many)))
+    held.start()
+    try:
+        assert started.wait(10)
+        assert ask(3.1) == {"status": "ok"}  # an ordinary plot still gets through
+        with pytest.raises(Busy):  # a second many-cornered one waits its turn
+            ask(3.2, geojson_of(many))
+    finally:
+        release.set()
+        held.join(20)

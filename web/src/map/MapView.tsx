@@ -28,7 +28,7 @@ async function baseStyle(): Promise<{ style: StyleSpecification; labels: boolean
   }
 }
 
-export interface MapProps {
+interface MapProps {
   ring: Ring | null
   mode: DrawMode
   onRing: (ring: Ring, finished: boolean) => void

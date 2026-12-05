@@ -47,6 +47,7 @@ Other scripts: `uv run --project api python scripts/bench.py` times a full analy
 | `api/app/checks.py` | Measures each finished form again, sharing no setback or limit code with the builder |
 | `api/app/explain.py` | The ceiling from each limit, which one stops you, and the what-if figures |
 | `api/app/concurrency.py` | Worker pool, locked cache, one computation per identical request, admission limit |
+| `api/app/guard.py` | Caps on request size and on requests in flight, before a request takes a thread |
 | `data/rules.json` | Every legal number, with document, clause, link and whether it is verified |
 | `web/src` | React, MapLibre GL and Terra Draw |
 | `vercel.json`, `index.py`, `requirements.txt`, `.vercelignore` | Hosting: static page plus one Python function |
@@ -103,7 +104,24 @@ height case for roads of 80 m or more.
   1,200 m², no floor under 100 m² or 6 m wide, at most 100 floors.
 - Existing buildings standing on the drawn plot are hidden by default, as if cleared.
 - Road widths come from city data, differ between segments of one road, and can be overridden.
-- Built and tested at a desktop window size in Chromium. Phone layouts and other browsers are untested.
+- Built and tested at a desktop window size in Chromium. Firefox and WebKit were only checked for loading
+  and switching samples. Phone layouts are untested.
+
+## Hostile input and load
+
+- A request body over 64 KB is refused (413). The largest plot the tool accepts is under 20 KB.
+- At most 32 requests are handled at once. Others wait up to 2 s without holding a thread, then get
+  "busy" (503); the page tries once more after 2 s.
+- At most two analyses compute at once (more with more workers), and only one of them for an outline
+  with more than 50 corners, so complex plots cannot take every place.
+- No API documentation pages and no routes the page does not use.
+- The headers in `vercel.json` include a content security policy; the browser tests run under it.
+- Pasted coordinates are checked in the page: swapped latitude and longitude, corners off the map and
+  more than 200 corners get a message. If showing a reply ever fails, the page offers a reload.
+
+Not done: there is no limit per visitor, so someone sending requests without pause can keep an instance
+busy. The slowest accepted outline found (a 200-corner comb with every side on a road) took 32 s to
+analyse on the laptop below. It has not been timed on the host, which is slower.
 
 ## On a poor connection
 
@@ -156,6 +174,24 @@ random plots the results match the previous build: same outlines, same text and 
 | 200 corners, every side on a road | 6.61 s | 3.17 s |
 
 The last shape is still the slowest: nearly all its time is building one road strip per side per floor.
+
+### Flood, threads and processes
+
+Laptop, one server process with one worker, 5 Dec. "Heavy" is a 200-corner jagged plot.
+
+| What | Before | Now |
+|---|---|---|
+| `/health` while 200 different heavy requests arrive at once: slowest | 22 s | 0.10 s |
+| The same flood: slowest reply | 26 s | 6.6 s |
+| 400 sample requests, 80 at once | all answered | all answered, slowest 0.25 s |
+| 80 identical heavy requests at once | all answered | all answered, slowest 1.0 s |
+
+The cause of the first row: a request waiting for a computation held one of the framework's 40 threads.
+
+Four different heavy analyses on 10 cores: one after another 2.9 s, four threads 1.4 s, four processes
+1.0 s. The host has one CPU, where neither can add anything, so the server keeps threads and no process
+pool. The page never froze for more than 86 ms (316 ms with the CPU slowed four times), once, while
+loading, so no extra browser worker was added.
 
 ### Laptop, local servers
 

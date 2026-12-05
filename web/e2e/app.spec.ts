@@ -2,9 +2,17 @@ import { expect, test, type Page } from '@playwright/test'
 
 const errors: string[] = []
 
-async function open(page: Page) {
+/** Script errors, and anything the content policy blocked, fail the test. */
+function watch(page: Page) {
   errors.length = 0
   page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.text().includes('Content Security Policy')) errors.push(m.text())
+  })
+}
+
+async function open(page: Page) {
+  watch(page)
   await page.goto('/')
   await expect(page.getByTestId('headline')).toBeVisible({ timeout: 30_000 })
   await page.waitForLoadState('networkidle').catch(() => {})
@@ -176,8 +184,7 @@ test('the map works before the surrounding buildings have arrived', async ({ pag
     await gate
     await route.continue()
   })
-  errors.length = 0
-  page.on('pageerror', (e) => errors.push(e.message))
+  watch(page)
   await page.goto('/')
   await expect(page.getByTestId('headline')).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('.map')).toHaveAttribute('data-centre', /\d/, { timeout: 20_000 })
@@ -228,4 +235,35 @@ test('every sample opens without the server once the page has settled', async ({
     await expect(page.getByRole('tab').first()).toBeVisible()
     await expect.poll(() => offCentre(page, sample), { message: id, timeout: 5000 }).toBeLessThan(0.0002)
   }
+})
+
+test('the page is served under a content policy that blocks nothing it needs', async ({ page }) => {
+  watch(page)
+  const tile = page.waitForResponse((r) => r.url().startsWith('https://tiles.openfreemap.org/') && r.url().endsWith('.pbf') && r.ok(), { timeout: 40_000 })
+  const response = await page.goto('/')
+  expect(response!.headers()['content-security-policy']).toContain("default-src 'self'")
+  expect(response!.headers()['x-content-type-options']).toBe('nosniff')
+  await tile
+  await expect(page.getByTestId('headline')).toBeVisible({ timeout: 30_000 })
+})
+
+test('swapped latitude and longitude are explained and the page stays up', async ({ page }) => {
+  await open(page)
+  await page.getByText('Paste coordinates').click()
+  await page.getByLabel('GeoJSON polygon').fill('[[13.778,100.574],[13.778,100.5744],[13.7784,100.5744]]')
+  await page.getByRole('button', { name: 'Use these coordinates' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'look swapped' })).toBeVisible()
+  await expect(page.getByTestId('headline')).toBeVisible()
+})
+
+test('a reply the page cannot read shows a way back, not a blank screen', async ({ page }) => {
+  await open(page)
+  await settled(page)
+  await page.route('**/api/analyze', (route) => route.fulfill({ json: {} }))
+  await width(page).fill('17')
+  await expect(page.getByRole('alert').filter({ hasText: 'Something went wrong' })).toBeVisible()
+  await page.unroute('**/api/analyze')
+  await page.getByRole('button', { name: 'Reload the page' }).click()
+  await expect(page.getByTestId('headline')).toBeVisible({ timeout: 30_000 })
+  errors.length = 0 // the crash above is the point of this test
 })

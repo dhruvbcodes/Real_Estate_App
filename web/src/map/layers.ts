@@ -3,7 +3,7 @@ import type { Map as MapLibre, GeoJSONSource } from 'maplibre-gl'
 import { edgeLengthM, type Ring } from '../plot'
 import type { Design, Regime } from '../types'
 
-export const COLOURS = {
+const COLOURS = {
   ink: '#16324a', zone: '#8a4b2d', massing: '#a65a35', space: '#2e7fa8',
   road: '#e0a100', building: '#c3c9cf', setback: '#d98c6a', ground: '#bfe0ee',
 }

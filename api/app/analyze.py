@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
@@ -23,6 +24,7 @@ REGIMES = (ORDINARY, HIGH)
 ROAD_SEARCH_M = 60.0
 GAP_WARNING_M = 3.0
 FOLLOWER_WAIT_S = 60.0
+MANY_CORNERS = 50  # above this one analysis can take tens of seconds, so only one runs at a time
 SIMPLIFY_M = 0.02
 WHAT_IF_WIDTHS = ("access_row_m", "access_row_big_m")
 TYPE_NAMES = {"condo": "condominium", "office": "office"}
@@ -34,6 +36,7 @@ class Service:
         self.cache = LockedLRU(128)
         self.flight = SingleFlight()
         self.admission = Admission(max(2, worker_count()), admission_wait_s)
+        self.complex = Admission(1, admission_wait_s)  # leaves a slot for ordinary plots
 
     def context(self) -> Context:
         return load_context(self.data_dir)
@@ -56,7 +59,8 @@ class Service:
             again = self.cache.get(key)
             if again is not None:
                 return again
-            with self.admission.slot():
+            queue = self.complex.slot() if len(plot.exterior.coords) - 1 > MANY_CORNERS else nullcontext()
+            with queue, self.admission.slot():
                 result = compute(request, context, rules)
             self.cache.put(key, result)
             return result

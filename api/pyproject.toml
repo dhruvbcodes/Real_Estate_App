@@ -2,7 +2,7 @@
 name = "bangkok-buildability-api"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["fastapi>=0.115,<0.130", "pydantic>=2", "shapely>=2", "pyproj>=3.6"]
+dependencies = ["fastapi>=0.165,<0.170", "pydantic>=2", "shapely>=2", "pyproj>=3.6"]
 
 [dependency-groups]
 dev = ["pytest", "httpx<1", "uvicorn"]

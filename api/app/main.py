@@ -2,58 +2,51 @@
 from __future__ import annotations
 
 import os
-from dataclasses import asdict
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
 
 from app.analyze import Service, nearby_roads
 from app.concurrency import Busy
 from app.context import DataError
 from app.geometry import PlotError
+from app.guard import MAX_IN_FLIGHT, QUEUE_WAIT_S, Guard, error_response
 from app.schemas import AnalyzeRequest, RoadsRequest
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _error(status: int, code: str, message: str) -> JSONResponse:
-    return JSONResponse({"code": code, "message": message}, status_code=status)
-
-
-def create_app(data_dir: Path, rules_path: Path, admission_wait_s: float = 5.0) -> FastAPI:
-    app = FastAPI(title="Bangkok Buildability")
+def create_app(data_dir: Path, rules_path: Path, admission_wait_s: float = 5.0,
+               max_in_flight: int = MAX_IN_FLIGHT, queue_wait_s: float = QUEUE_WAIT_S) -> FastAPI:
+    app = FastAPI(title="Bangkok Buildability", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(Guard, max_in_flight=max_in_flight, queue_wait_s=queue_wait_s)
     app.add_middleware(GZipMiddleware, minimum_size=1000)
+    app.state.max_in_flight = max_in_flight
     service = app.state.service = Service(data_dir, rules_path, admission_wait_s)
 
     @app.exception_handler(PlotError)
     def plot_error(_: Request, error: PlotError):
-        return _error(422, error.code, error.message)
+        return error_response(422, error.code, error.message)
 
     @app.exception_handler(RequestValidationError)
     def bad_request(_: Request, error: RequestValidationError):
         first = error.errors()[0]
         where = ".".join(str(p) for p in first["loc"][1:]) or "request"
-        return _error(422, "bad_request", f"{where}: {first['msg']}")
+        return error_response(422, "bad_request", f"{where}: {first['msg']}")
 
     @app.exception_handler(Busy)
     def busy(_: Request, error: Busy):
-        return _error(503, "busy", str(error))
+        return error_response(503, "busy", str(error))
 
     @app.exception_handler(DataError)
     def data_error(_: Request, error: DataError):
-        return _error(503, "data", str(error))
+        return error_response(503, "data", str(error))
 
     @app.get("/health")
     def health() -> dict:
         return {"ok": True, "rules_version": service.rules().version, "data_version": service.context().data_version}
-
-    @app.get("/api/rules")
-    def rules() -> dict:
-        book = service.rules()
-        return {"rules": [asdict(r) for r in book.all()], "version": book.version}
 
     @app.post("/api/roads")
     def roads(request: RoadsRequest) -> dict:

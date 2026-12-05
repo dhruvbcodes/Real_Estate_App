@@ -9,6 +9,23 @@ const kept = new Map<string, unknown>()
 
 export const forget = () => kept.clear()
 
+const BUSY_WAIT_MS = 2000
+
+const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
+  const timer = setTimeout(resolve, ms)
+  signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason) }, { once: true })
+})
+
+async function send(path: string, text: string, signal: AbortSignal) {
+  try {
+    const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: text, signal })
+    return { response, data: await response.json().catch(() => null) }
+  } catch (error) {
+    if (signal.aborted) throw error
+    throw new Error('The server could not be reached. Check the connection and change anything to retry.')
+  }
+}
+
 async function post<T>(path: string, body: unknown, signal: AbortSignal): Promise<T> {
   const text = JSON.stringify(body)
   const question = `${path} ${text}`
@@ -18,19 +35,12 @@ async function post<T>(path: string, body: unknown, signal: AbortSignal): Promis
     kept.set(question, answer) // most recently used goes last
     return answer
   }
-  let response: Response
-  try {
-    response = await fetch(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: text,
-      signal,
-    })
-  } catch (error) {
-    if (signal.aborted) throw error
-    throw new Error('The server could not be reached. Check the connection and change anything to retry.')
+  let { response, data } = await send(path, text, signal)
+  if (response.status === 503 && data?.code === 'busy') {
+    // A busy server usually has room again moments later: try once more before saying so.
+    await pause(BUSY_WAIT_MS, signal)
+    ;({ response, data } = await send(path, text, signal))
   }
-  const data = await response.json().catch(() => null)
   if (!response.ok || data === null) {
     throw new Error(data?.message ?? `The server could not do that (status ${response.status}).`)
   }

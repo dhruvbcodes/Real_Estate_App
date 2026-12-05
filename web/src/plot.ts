@@ -41,6 +41,10 @@ export function ringAreaM2(ring: Ring): number {
   return Math.abs(twice) / 2
 }
 
+const MAX_CORNERS = 200 // the server's limit
+const MAX_MAP_LATITUDE = 85 // the map's projection ends here: beyond it the map throws
+const onMap = (lng: number, lat: number) => Math.abs(lng) <= 180 && Math.abs(lat) <= MAX_MAP_LATITUDE
+
 export function parsePlotText(text: string): Polygon {
   let value: unknown
   try {
@@ -54,8 +58,14 @@ export function parsePlotText(text: string): Polygon {
   if (!points || !points.every((p) => Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number')) {
     throw new Error('Paste a GeoJSON polygon, or a list of [longitude, latitude] corners.')
   }
+  if (!points.every((p) => onMap(p[0], p[1]))) {
+    throw new Error(points.every((p) => onMap(p[1], p[0]))
+      ? 'Each corner is [longitude, latitude], and these look swapped. Bangkok is near [100.57, 13.78].'
+      : 'A corner is off the map. Longitude runs from -180 to 180 and latitude from -85 to 85.')
+  }
   const ring = cleanRing(points)
   if (ring.length < 3) throw new Error('A plot needs at least three different corners.')
+  if (ring.length > MAX_CORNERS) throw new Error(`A plot may have at most ${MAX_CORNERS} corners.`)
   return polygonOf(ring)
 }
 

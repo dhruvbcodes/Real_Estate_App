@@ -29,6 +29,23 @@ describe('plot helpers', () => {
     expect(() => parsePlotText('{"type":"Point"}')).toThrow()
   })
 
+  it('explains corners the map cannot show, instead of passing them on', () => {
+    const swapped = JSON.stringify(square.map(([lng, lat]) => [lat, lng]))
+    expect(() => parsePlotText(swapped)).toThrow(/look swapped/)
+    for (const text of [
+      '[[1e999,13.778],[100.5744,13.778],[100.5744,13.7784]]',
+      '[[500,13.778],[500.0004,13.778],[500.0004,13.7784]]',
+      '[[100.574,89],[100.5744,89],[100.5744,89.5]]',
+    ]) expect(() => parsePlotText(text)).toThrow(/longitude.*latitude/i)
+  })
+
+  it('refuses more corners than the server accepts, before drawing them', () => {
+    const circle = (n: number) => JSON.stringify(Array.from({ length: n }, (_, i) =>
+      [100.574 + 0.0004 * Math.cos((i / n) * 2 * Math.PI), 13.778 + 0.0004 * Math.sin((i / n) * 2 * Math.PI)]))
+    expect(parsePlotText(circle(200)).coordinates[0]).toHaveLength(201)
+    expect(() => parsePlotText(circle(201))).toThrow(/at most 200 corners/)
+  })
+
   it('finds existing buildings standing on the plot', () => {
     const box = (x: number, y: number): [number, number][] => [
       [x, y], [x + 0.00005, y], [x + 0.00005, y + 0.00005], [x, y + 0.00005], [x, y],

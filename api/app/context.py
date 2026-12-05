@@ -25,7 +25,6 @@ class Road:
     road_id: str
     name: str | None
     width_m: float | None
-    surface_width_m: float | None
     source: str
     line: BaseGeometry
 
@@ -78,8 +77,7 @@ def _read(data_dir: Path) -> Context:
         roads = [
             Road(
                 road_id=p["road_id"], name=p.get("name"), width_m=p.get("width_m"),
-                surface_width_m=p.get("surface_width_m"), source=p.get("source", ""),
-                line=to_utm(shape(f["geometry"])),
+                source=p.get("source", ""), line=to_utm(shape(f["geometry"])),
             )
             for f in road_features
             for p in [f["properties"]]

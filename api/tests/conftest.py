@@ -36,11 +36,6 @@ def utm_line(points) -> LineString:
 L_SHAPE = [(0, 0), (40, 0), (40, 20), (20, 20), (20, 50), (0, 50)]
 
 
-@pytest.fixture
-def plot_inside():
-    return rect_utm(40, 50)
-
-
 RULES_PATH = Path(__file__).parents[2] / "data" / "rules.json"
 
 

@@ -20,7 +20,6 @@ FRONTAGE_SLACK_M = 5.0
 FRONTAGE_ANGLE_DEG = 30.0
 UNKNOWN_WIDTH_SEARCH_M = 10.0
 ORDINARY, HIGH = "ordinary", "high_large"
-BUILDING_TYPES = ("condo", "office")
 
 # pyproj Transformers (3.1 and later) are safe to share between threads.
 _TO_UTM = Transformer.from_crs(4326, 32647, always_xy=True)
@@ -51,7 +50,12 @@ def to_wgs(geom):
 
 
 def _number(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return False
+    try:
+        return math.isfinite(v)
+    except OverflowError:  # a whole number too large for a float
+        return False
 
 
 def parse_plot(geojson: dict) -> Polygon:

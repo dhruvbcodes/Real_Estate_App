@@ -69,6 +69,7 @@ textarea { width: 100%; margin: 6px 0; border: 1px solid #aebdca; border-radius:
 .error { color: var(--fail); background: #fdf0ef; padding: 8px 10px; border-radius: 4px; }
 .warning { background: #fff6d9; padding: 8px 10px; border-radius: 4px; }
 .empty { font-size: 17px; }
+.crash { max-width: 480px; padding: 24px; }
 .stale { opacity: 0.55; }
 .headline { font-size: 19px; line-height: 1.35; font-weight: 600; margin: 0 0 12px; }
 .bars { margin: 0; }

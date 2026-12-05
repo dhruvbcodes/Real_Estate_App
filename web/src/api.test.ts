@@ -16,6 +16,7 @@ function server(...replies: Array<[number, unknown]>) {
 
 describe('server replies', () => {
   afterEach(() => {
+    vi.useRealTimers()
     forget()
     vi.unstubAllGlobals()
   })
@@ -39,6 +40,38 @@ describe('server replies', () => {
     await expect(getRoads(plot(1), signal)).rejects.toThrow('busy')
     await expect(getRoads(plot(1), signal)).resolves.toEqual({ roads: [] })
     expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  const busy: [number, unknown] = [503, { code: 'busy', message: 'The server is busy.' }]
+
+  it('tries once more, after a moment, when the server says it is busy', async () => {
+    vi.useFakeTimers()
+    const fetcher = server(busy, [200, { roads: [] }])
+    const answer = getRoads(plot(1), signal)
+    await vi.advanceTimersByTimeAsync(2000)
+    await expect(answer).resolves.toEqual({ roads: [] })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives up after a second busy reply', async () => {
+    vi.useFakeTimers()
+    const fetcher = server(busy)
+    const failure = expect(getRoads(plot(1), signal)).rejects.toThrow('The server is busy.')
+    await vi.advanceTimersByTimeAsync(10_000)
+    await failure
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not try again for a question that has been replaced', async () => {
+    vi.useFakeTimers()
+    const fetcher = server(busy, [200, { roads: [] }])
+    const control = new AbortController()
+    const failure = expect(getRoads(plot(1), control.signal)).rejects.toThrow()
+    await vi.advanceTimersByTimeAsync(500)
+    control.abort()
+    await failure
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
   it('keeps only the most recent replies', async () => {
