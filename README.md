@@ -121,8 +121,13 @@ height case for roads of 80 m or more.
 - Pasted coordinates are checked in the page: swapped latitude and longitude, corners off the map and
   more than 200 corners get a message. If showing a reply ever fails, the page offers a reload.
 
-Not done: there is no limit per visitor, so someone sending requests without pause can keep an instance
-busy.
+A Vercel Firewall rule (in the project's settings, not in this repo) limits each visitor to 200 requests
+a minute on `/api/`; more get 429 and the page says to wait. Checked on the host: of 260 quick requests
+194 were answered and 66 refused, while the page and `/health` stayed up. It was made with
+`vercel firewall rules add "Limit API requests per visitor" --condition '{"type":"path","op":"pre","value":"/api/"}' --action rate_limit --rate-limit-window 60 --rate-limit-requests 200 --rate-limit-keys ip --rate-limit-action rate_limit`.
+
+Not done: while one very heavy outline is being worked on, the host's single CPU slows everyone else
+(a browser test timed out once during it, and passed when repeated alone).
 
 The slowest accepted outline found (a 200-corner comb with every side on a road) took 32 s on the laptop
 below and 139 s on the host, where the connection had already dropped at 135 s, so no answer arrived.
