@@ -1,4 +1,4 @@
-import { area, number } from '../format'
+import { area, lead, number } from '../format'
 import type { LimitKind, RegimeId, Result } from '../types'
 
 const ROWS: { kind: LimitKind; key: 'far_m2' | 'space_m2' | 'open_space_m2' | 'cap_m2'; label: string }[] = [
@@ -15,10 +15,11 @@ export function StopsPanel({ result }: { result: Result }) {
   const b = result.binding
   if (!b) return null
   const scale = Math.max(b.far_m2, b.cap_m2) * 1.15
+  const [first, rest] = lead(b.text)
   return (
     <section className="stops">
       <h2>What stops you</h2>
-      <p className="headline" data-testid="headline">{b.text}</p>
+      <p className="headline" data-testid="headline"><strong>{first}</strong>{rest && <span> {rest}</span>}</p>
       <dl className="bars">
         {ROWS.filter((r) => r.kind !== 'regime_cap' || b.limit === 'regime_cap' || b.cap_m2 < b.far_m2 - 0.5).map((r) => {
           const value = b[r.key]
@@ -27,7 +28,7 @@ export function StopsPanel({ result }: { result: Result }) {
             <div key={r.key} className={binds ? 'binds' : ''}>
               <dt>{r.label}{binds && <strong> stops you</strong>}</dt>
               <dd>
-                <span className="track"><span style={{ width: `${Math.min(100, (value / scale) * 100)}%` }} className={value > scale ? 'over' : ''} /></span>
+                <span className="track"><span style={{ transform: `scaleX(${Math.min(1, value / scale)})` }} className={value > scale ? 'over' : ''} /></span>
                 <span className="value" data-testid={`limit-${r.kind}`}>{area(value)}</span>
               </dd>
             </div>

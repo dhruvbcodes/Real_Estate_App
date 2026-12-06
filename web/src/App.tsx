@@ -149,7 +149,8 @@ export default function App() {
   return (
     <main className="layout">
       <InputsPanel
-        hasPlot={!!ring} areaM2={ring ? (result && !stale ? result.plot_area_m2 : ringAreaM2(ring)) : null}
+        hasPlot={!!ring} rejected={!!ring && !!roadState.error}
+        areaM2={ring && !roadState.error ? (result && !stale ? result.plot_area_m2 : ringAreaM2(ring)) : null}
         mode={mode} onMode={setMode} onClear={() => { setMode('view'); showPlot(null, false) }}
         samples={samples} onSample={loadSample}
         onPaste={(text) => {
@@ -163,8 +164,7 @@ export default function App() {
         }}
         buildingType={buildingType} onBuildingType={setBuildingType}
         floorHeight={floorHeight} onFloorHeight={setFloorHeight}
-        roads={roads} roadsLoading={!!ring && !roadsReady && !roadState.error} roadsError={ring ? roadState.error : undefined}
-        frontages={frontages}
+        roads={roads} roadsLoading={!!ring && !roadsReady && !roadState.error} frontages={frontages}
         onWidth={(i, w) => update((list) => list.map((f, n) => (n === i ? { ...f, width_m: w } : f)))}
         onRemoveRoad={(i) => update((list) => list.filter((_, n) => n !== i))}
         onUseRoad={chooseRoad}
@@ -210,7 +210,7 @@ export default function App() {
           <p className="error" role="alert">This plot cannot be analysed: {roadState.error}{result ? ' The figures below belong to the previous plot.' : ''}</p>
         )}
         <div className={stale || error || roadState.error ? 'stale' : ''}>
-          {!ring && <p className="empty">Draw your plot on the map, or load a sample, to see what can be built.</p>}
+          {!ring && <p className="empty">Draw your plot on the map, or load a sample, to see what can be built</p>}
           {result && result.status !== 'ok' && <p className="empty" data-testid="status">{MESSAGES[result.status]}</p>}
           {result?.warnings.map((w) => <p key={w} className="warning">{w}</p>)}
           {ok && (

@@ -6,10 +6,12 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 from collections import OrderedDict
 from collections.abc import Callable, Hashable, Iterable
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from contextlib import contextmanager
+from contextvars import ContextVar, copy_context
 from typing import Any, TypeVar
 
 T = TypeVar("T")
@@ -18,6 +20,30 @@ MAX_DEFAULT_WORKERS = 4
 
 class Busy(Exception):
     pass
+
+
+class OutOfTime(Exception):
+    pass
+
+
+_deadline: ContextVar[float | None] = ContextVar("deadline", default=None)
+
+
+@contextmanager
+def time_limit(seconds: float):
+    """Work in this block, here or in parallel_map, is given up at its next check once the time has passed."""
+    token = _deadline.set(time.monotonic() + seconds)
+    try:
+        yield
+    finally:
+        _deadline.reset(token)
+
+
+def check_time() -> None:
+    """Called inside long loops. A limit decides only whether there is an answer, never what it is."""
+    limit = _deadline.get()
+    if limit is not None and time.monotonic() > limit:
+        raise OutOfTime
 
 
 def worker_count() -> int:
@@ -58,7 +84,7 @@ def parallel_map(fn: Callable[[Any], T], items: Iterable[Any]) -> list[T]:
             _inside.worker = False
 
     pool = _pool(size)
-    futures = [pool.submit(run, i) for i in items]
+    futures = [pool.submit(copy_context().run, run, i) for i in items]  # the time limit goes along
     wait(futures)
     return [f.result() for f in futures]
 

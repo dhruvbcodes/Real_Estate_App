@@ -7,6 +7,7 @@ export interface Sample { id: string; label: string; plot: { type: 'Polygon'; co
 
 interface Props {
   hasPlot: boolean
+  rejected: boolean
   areaM2: number | null
   mode: DrawMode
   onMode: (mode: DrawMode) => void
@@ -20,7 +21,6 @@ interface Props {
   onFloorHeight: (height: number) => void
   roads: RoadCandidate[]
   roadsLoading: boolean
-  roadsError?: string
   frontages: Frontage[]
   onWidth: (index: number, width: number | null) => void
   onRemoveRoad: (index: number) => void
@@ -39,7 +39,7 @@ function NumberBox({ value, onValue, min, max, label }: { value: number | null; 
   return (
     <span className="numberbox">
       <input
-        aria-label={label} inputMode="decimal" value={text} aria-invalid={wrong} placeholder="enter"
+        aria-label={label} inputMode="decimal" value={text} aria-invalid={wrong} placeholder="Enter"
         onChange={(e) => {
           setText(e.target.value)
           const v = Number(e.target.value)
@@ -48,7 +48,7 @@ function NumberBox({ value, onValue, min, max, label }: { value: number | null; 
         }}
       />
       <span>m</span>
-      {wrong && <em role="alert">Use {min} to {max}.</em>}
+      {wrong && <em role="alert">Use {min} to {max}</em>}
     </span>
   )
 }
@@ -64,19 +64,19 @@ export function InputsPanel(p: Props) {
     <aside className="panel inputs" aria-label="Your plot">
       <header>
         <h1>What can this plot hold?</h1>
-        <p>Early study for condominiums and offices in Bangkok zone ย.9, around Huai Khwang.</p>
+        <p>Early study for condominiums and offices in Bangkok zone ย.9, around Huai Khwang</p>
       </header>
 
       <section>
         <h2>Plot {p.areaM2 !== null && <span className="figure">{number(p.areaM2)} m²</span>}</h2>
-        <div className="row">
+        <div className="actions">
           <button onClick={() => p.onMode(p.mode === 'draw' ? 'view' : 'draw')} aria-pressed={p.mode === 'draw'}>
             {p.mode === 'draw' ? 'Cancel drawing' : 'Draw new plot'}
           </button>
           <button onClick={() => p.onMode(p.mode === 'edit' ? 'view' : 'edit')} aria-pressed={p.mode === 'edit'} disabled={!p.hasPlot}>
             {p.mode === 'edit' ? 'Done editing' : 'Edit corners'}
           </button>
-          <button onClick={p.onClear} disabled={!p.hasPlot}>Clear</button>
+          <button className="plain" onClick={p.onClear} disabled={!p.hasPlot}>Clear</button>
         </div>
         {p.mode === 'draw' && <p className="hint">Click each corner. Click the first corner again, or press Enter, to finish.</p>}
         {p.mode === 'edit' && <p className="hint">Drag a corner to move it. Drag a middle dot to add one. Right-click a corner to delete it.</p>}
@@ -109,10 +109,9 @@ export function InputsPanel(p: Props) {
 
       <section>
         <h2>Road frontage</h2>
-        {!p.hasPlot && <p className="hint">Draw a plot first.</p>}
+        {!p.hasPlot && <p className="hint">Draw a plot first</p>}
         {p.roadsLoading && <p className="hint">Looking for roads beside the plot…</p>}
-        {p.roadsError && <p className="error" role="alert">{p.roadsError}</p>}
-        {p.hasPlot && !p.roadsLoading && p.frontages.length === 0 && (
+        {p.hasPlot && !p.rejected && !p.roadsLoading && p.frontages.length === 0 && (
           <p className="hint">No road chosen. Click the plot side that touches a road.</p>
         )}
         {p.frontages.map((f, i) => {
@@ -146,7 +145,7 @@ export function InputsPanel(p: Props) {
             ))}
           </details>
         )}
-        <p className="hint">Click any plot side on the map to mark or unmark it as road.</p>
+        <p className="hint">Click any plot side on the map to mark or unmark it as road</p>
       </section>
 
       {p.assumptions.length > 0 && (

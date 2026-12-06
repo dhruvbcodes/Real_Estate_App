@@ -18,7 +18,7 @@ export interface RoadCandidate {
   preselected: boolean
 }
 
-export interface Zone { supported: boolean; code: string | null }
+interface Zone { supported: boolean; code: string | null }
 export interface RoadsReply { zone: Zone; roads: RoadCandidate[] }
 
 export interface AnalyzeRequest {
@@ -52,7 +52,7 @@ export interface Check {
   note: string | null
 }
 
-export interface Limits {
+interface Limits {
   regime: RegimeId
   far_m2: number
   space_m2: number
@@ -62,8 +62,8 @@ export interface Limits {
   limit: LimitKind
 }
 
-export interface Slice { level: number; base_m: number; top_m: number; geometry: Polygon | MultiPolygon }
-export interface Block { base_m: number; top_m: number; geometry: Polygon }
+interface Slice { level: number; base_m: number; top_m: number; geometry: Polygon | MultiPolygon }
+interface Block { base_m: number; top_m: number; geometry: Polygon }
 
 export interface Regime {
   id: RegimeId

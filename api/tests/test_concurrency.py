@@ -156,3 +156,14 @@ def test_lru_under_threads():
 
     run_threads(8, work)
     assert not over
+
+
+def test_the_time_limit_reaches_worker_threads_and_ends_with_its_block(monkeypatch):
+    from app.concurrency import OutOfTime, check_time, time_limit
+
+    monkeypatch.setenv("ANALYSIS_WORKERS", "4")
+    with time_limit(0.0), pytest.raises(OutOfTime):
+        parallel_map(lambda _: check_time(), range(8))
+    with time_limit(60):
+        parallel_map(lambda _: check_time(), range(8))
+    parallel_map(lambda _: check_time(), range(8))  # no limit left behind on any worker

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from shapely.ops import unary_union
 
+from app.concurrency import check_time
 from app.geometry import HIGH, ORDINARY, TOL_AREA_M2, TOL_M, FloorPlate, Site
 from app.rules import RuleBook, UnverifiedRule
 
@@ -57,6 +58,7 @@ class _Facts:
         """Distance from one floor outline to one line, remembered under `name`."""
         key = (id(outline), name)
         if key not in self._gaps:
+            check_time()
             self._gaps[key] = outline.distance(line)
         return self._gaps[key]
 

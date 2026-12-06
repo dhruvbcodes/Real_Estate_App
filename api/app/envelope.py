@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from shapely.geometry import MultiLineString, Polygon
 from shapely.ops import unary_union
 
+from app.concurrency import check_time
 from app.geometry import HIGH, ORDINARY, Site, pieces
 from app.rules import RuleBook
 
@@ -95,6 +96,7 @@ def slices(rules: RuleBook, site: Site, regime: str, floor_height_m: float) -> l
     region: list[Polygon] = []
     kept: dict = {}
     for level in range(1, MAX_FLOORS + 1):
+        check_time()
         top = level * floor_height_m
         if regime == ORDINARY and top >= rules.value("high_height_m") - 1e-9:
             break

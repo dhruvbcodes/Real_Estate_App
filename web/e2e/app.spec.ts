@@ -79,7 +79,8 @@ test('a self-crossing plot gets a readable error', async ({ page }) => {
   await page.getByText('Paste coordinates').click()
   await page.getByLabel('GeoJSON polygon').fill('[[100.574,13.778],[100.5744,13.7784],[100.5744,13.778],[100.574,13.7784]]')
   await page.getByRole('button', { name: 'Use these coordinates' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'crosses or touches itself' }).first()).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'crosses or touches itself' })).toHaveCount(1) // said once, not in both panels
+  await expect(page.locator('.inputs .figure')).toHaveCount(0) // a crossed outline has no area to show
 })
 
 test('a plot outside the zone is refused', async ({ page }) => {

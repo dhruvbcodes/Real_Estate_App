@@ -9,7 +9,7 @@ from pathlib import Path
 
 from shapely.geometry import MultiPolygon, mapping
 
-from app.concurrency import Admission, LockedLRU, SingleFlight, parallel_map, worker_count
+from app.concurrency import Admission, LockedLRU, SingleFlight, parallel_map, time_limit, worker_count
 from app.context import Context, load_context
 from app.designs import (FAMILIES, GARDEN_SHARE, MIN_PLATE_M2, MIN_WIDTH_M, TOWER_MAX_PLATE_M2, Attempt, Design,
                          second_ordinary)
@@ -24,6 +24,7 @@ REGIMES = (ORDINARY, HIGH)
 ROAD_SEARCH_M = 60.0
 GAP_WARNING_M = 3.0
 FOLLOWER_WAIT_S = 60.0
+TIME_LIMIT_S = 60.0  # a connection to the host was seen to drop at 135 s
 MANY_CORNERS = 50  # above this one analysis can take tens of seconds, so only one runs at a time
 SIMPLIFY_M = 0.02
 WHAT_IF_WIDTHS = ("access_row_m", "access_row_big_m")
@@ -31,8 +32,10 @@ TYPE_NAMES = {"condo": "condominium", "office": "office"}
 
 
 class Service:
-    def __init__(self, data_dir: Path, rules_path: Path, admission_wait_s: float = 5.0):
+    def __init__(self, data_dir: Path, rules_path: Path, admission_wait_s: float = 5.0,
+                 time_limit_s: float = TIME_LIMIT_S):
         self.data_dir, self.rules_path = Path(data_dir), Path(rules_path)
+        self.time_limit_s = time_limit_s
         self.cache = LockedLRU(128)
         self.flight = SingleFlight()
         self.admission = Admission(max(2, worker_count()), admission_wait_s)
@@ -60,7 +63,7 @@ class Service:
             if again is not None:
                 return again
             queue = self.complex.slot() if len(plot.exterior.coords) - 1 > MANY_CORNERS else nullcontext()
-            with queue, self.admission.slot():
+            with queue, self.admission.slot(), time_limit(self.time_limit_s):
                 result = compute(request, context, rules)
             self.cache.put(key, result)
             return result

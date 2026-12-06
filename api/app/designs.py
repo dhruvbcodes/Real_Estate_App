@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from shapely.geometry import Polygon
 
 from app.checks import Check, check_design, classify, fits
+from app.concurrency import check_time
 from app.envelope import Slice
 from app.geometry import HIGH, FloorPlate, Site, pieces
 from app.regimes import RegimeStatus
@@ -99,6 +100,7 @@ def shrink_until(base: Polygon, ok: Callable[[Polygon], bool], seen: Seen | None
     min_x, min_y, max_x, max_y = base.bounds
     low, high, passing = 0.0, min(max_x - min_x, max_y - min_y) / 2, []
     while high - low > OFFSET_PRECISION_M:
+        check_time()
         mid = (low + high) / 2
         found = seen.offset(base, mid)
         if found is None:

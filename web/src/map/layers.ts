@@ -4,7 +4,7 @@ import { edgeLengthM, type Ring } from '../plot'
 import type { Design, Regime } from '../types'
 
 const COLOURS = {
-  ink: '#16324a', zone: '#8a4b2d', massing: '#a65a35', space: '#2e7fa8',
+  ink: '#16324a', build: '#8a4b2d', space: '#2e7fa8',
   road: '#e0a100', building: '#c3c9cf', setback: '#d98c6a', ground: '#bfe0ee',
 }
 
@@ -19,7 +19,7 @@ export function addLayers(map: MapLibre) {
   for (const id of ['zone', 'roads', 'plot', 'ground', 'edges', 'design', 'space']) {
     map.addSource(id, { type: 'geojson', data: id === 'zone' ? '/data/zone.geojson' : id === 'roads' ? '/data/roads.geojson' : collection([]) })
   }
-  map.addLayer({ id: 'zone', type: 'line', source: 'zone', paint: { 'line-color': COLOURS.zone, 'line-width': 2, 'line-dasharray': [4, 3] } })
+  map.addLayer({ id: 'zone', type: 'line', source: 'zone', paint: { 'line-color': COLOURS.ink, 'line-width': 2, 'line-dasharray': [4, 3] } })
   map.addLayer({ id: 'roads', type: 'line', source: 'roads', minzoom: 14, paint: { 'line-color': COLOURS.road, 'line-opacity': 0.45, 'line-width': 1.5 } })
   map.addLayer({ id: 'plot', type: 'fill', source: 'plot', paint: { 'fill-color': COLOURS.setback, 'fill-opacity': 0.35 } })
   map.addLayer({ id: 'ground', type: 'fill', source: 'ground', paint: { 'fill-color': COLOURS.ground, 'fill-opacity': 0.95 } })
@@ -39,7 +39,7 @@ export function addVolumes(map: MapLibre, buildings: FeatureCollection, withLabe
   })
   map.addLayer({
     id: 'design', type: 'fill-extrusion', source: 'design',
-    paint: { 'fill-extrusion-color': COLOURS.massing, 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'], 'fill-extrusion-opacity': 0.96 },
+    paint: { 'fill-extrusion-color': COLOURS.build, 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'], 'fill-extrusion-opacity': 0.96 },
   })
   map.addLayer({
     id: 'space', type: 'fill-extrusion', source: 'space',
@@ -56,7 +56,7 @@ export function addVolumes(map: MapLibre, buildings: FeatureCollection, withLabe
     })
     map.addLayer({
       id: 'edge-names', type: 'symbol', source: 'edges',
-      layout: { 'symbol-placement': 'line-center', 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-field': ['get', 'label'], 'text-offset': [0, -1.1], 'text-allow-overlap': true },
+      layout: { 'symbol-placement': 'line-center', 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-field': ['get', 'label'], 'text-offset': [0, -1.1], 'symbol-sort-key': ['case', ['get', 'front'], 0, 1] },
       paint: { 'text-color': COLOURS.ink, 'text-halo-color': '#fff', 'text-halo-width': 2 },
     })
   }
@@ -71,7 +71,7 @@ export function edgeFeatures(ring: Ring | null, front: Set<number>): Feature[] {
   return ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length]
     return feature({ type: 'LineString', coordinates: [a, b] }, {
-      index: i, front: front.has(i), label: `${i + 1}${front.has(i) ? ' road' : ''}: ${edgeLengthM(a, b).toFixed(1)} m`,
+      index: i, front: front.has(i), label: `${i + 1}: ${edgeLengthM(a, b).toFixed(1)} m`, // yellow already says road; longer labels get dropped
     })
   })
 }

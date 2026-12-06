@@ -18,7 +18,7 @@ export function RulesPanel({ result }: { result: Result }) {
               ))}
             </tbody>
           </table>
-          <p className="note">Road sides also step back with height: half the floor’s height, less the road width.</p>
+          <p className="note">Road sides also step back with height: half the floor’s height, less the road width</p>
         </details>
       )}
       <details>

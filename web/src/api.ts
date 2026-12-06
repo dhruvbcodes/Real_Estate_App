@@ -41,6 +41,9 @@ async function post<T>(path: string, body: unknown, signal: AbortSignal): Promis
     await pause(BUSY_WAIT_MS, signal)
     ;({ response, data } = await send(path, text, signal))
   }
+  if (response.status === 429) {
+    throw new Error('Too many requests from this network. Wait a minute, then change anything to retry.')
+  }
   if (!response.ok || data === null) {
     throw new Error(data?.message ?? `The server could not do that (status ${response.status}).`)
   }

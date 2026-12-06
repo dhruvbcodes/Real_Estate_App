@@ -114,14 +114,19 @@ height case for roads of 80 m or more.
   "busy" (503); the page tries once more after 2 s.
 - At most two analyses compute at once (more with more workers), and only one of them for an outline
   with more than 50 corners, so complex plots cannot take every place.
+- An analysis is given up after 60 s with a message asking for fewer corners (422). The limit only
+  decides whether there is an answer, never what the answer is.
 - No API documentation pages and no routes the page does not use.
 - The headers in `vercel.json` include a content security policy; the browser tests run under it.
 - Pasted coordinates are checked in the page: swapped latitude and longitude, corners off the map and
   more than 200 corners get a message. If showing a reply ever fails, the page offers a reload.
 
 Not done: there is no limit per visitor, so someone sending requests without pause can keep an instance
-busy. The slowest accepted outline found (a 200-corner comb with every side on a road) took 32 s to
-analyse on the laptop below. It has not been timed on the host, which is slower.
+busy.
+
+The slowest accepted outline found (a 200-corner comb with every side on a road) took 32 s on the laptop
+below and 139 s on the host, where the connection had already dropped at 135 s, so no answer arrived.
+That is why the 60 s limit exists. A 200-corner jagged plot took 3.9 s on the host.
 
 ## On a poor connection
 

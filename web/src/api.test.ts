@@ -62,6 +62,12 @@ describe('server replies', () => {
     expect(fetcher).toHaveBeenCalledTimes(2)
   })
 
+  it('says plainly when too many requests came from one network, and does not hammer the server', async () => {
+    const fetcher = server([429, '<html>Too Many Requests</html>'])
+    await expect(getRoads(plot(1), signal)).rejects.toThrow('Too many requests from this network. Wait a minute, then change anything to retry.')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
   it('does not try again for a question that has been replaced', async () => {
     vi.useFakeTimers()
     const fetcher = server(busy, [200, { roads: [] }])

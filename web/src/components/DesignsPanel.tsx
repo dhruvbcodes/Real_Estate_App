@@ -9,8 +9,8 @@ export function DesignsPanel({ result, selected, onSelect }: Props) {
   return (
     <section className="designs">
       <h2>Designs that fit</h2>
-      {result.designs.length === 0 && <p className="error">No design passes every checked rule on this plot.</p>}
-      {result.designs.length === 1 && <p className="note">Only one distinct design fits.</p>}
+      {result.designs.length === 0 && <p className="error">No design passes every checked rule on this plot</p>}
+      {result.designs.length === 1 && <p className="note">Only one distinct design fits</p>}
       <div className="tabs" role="tablist">
         {result.designs.map((d) => (
           <button key={d.id} role="tab" aria-selected={d.id === selected?.id} onClick={() => onSelect(d.id)} data-testid={`design-${d.id}`}>

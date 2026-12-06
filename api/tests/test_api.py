@@ -347,3 +347,31 @@ def test_many_cornered_plots_never_take_every_slot(monkeypatch):
     finally:
         release.set()
         held.join(20)
+
+
+def test_an_analysis_that_runs_too_long_is_given_up_with_a_reason():
+    app = create_app(MINI, RULES_PATH, admission_wait_s=60, time_limit_s=0.0)
+    client, service = TestClient(app), app.state.service
+    r = client.post("/api/analyze", json=body())
+    assert r.status_code == 422, r.text
+    assert r.json() == {"code": "too_complex",
+                        "message": "This outline is too detailed to finish in time. Use fewer corners."}
+    assert len(service.cache) == 0
+    service.time_limit_s = 60  # nothing was left held or remembered
+    assert post(client, body())["status"] == "ok"
+
+
+def test_a_heavy_outline_stops_soon_after_the_limit():
+    comb = utm_poly([((20 - 6 * (i % 2)) * math.cos(i / 200 * 2 * math.pi) + 22,
+                      (20 - 6 * (i % 2)) * math.sin(i / 200 * 2 * math.pi) + 25) for i in range(200)])
+    heavy = {**body(), "plot": geojson_of(comb),
+             "frontages": [{"edge_indexes": list(range(100)), "road_id": None, "width_m": 30}]}
+    client = TestClient(create_app(MINI, RULES_PATH, admission_wait_s=60, time_limit_s=0.2))
+    started = time.perf_counter()
+    r = client.post("/api/analyze", json=heavy)
+    assert r.json().get("code") == "too_complex", r.text[:200]
+    assert time.perf_counter() - started < 3
+
+
+def test_the_time_limit_ends_before_a_connection_gives_up(app):
+    assert 30 <= app.state.service.time_limit_s <= 90  # the host's connection was seen to drop at 135 s
